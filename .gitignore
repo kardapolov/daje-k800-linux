@@ -1,0 +1,10 @@
+/out/
+/inputs/
+/build/
+/ubuntu-base/
+/boot-menu/*.img
+__pycache__/
+*.pyc
+*.pem
+*.pub
+*.key

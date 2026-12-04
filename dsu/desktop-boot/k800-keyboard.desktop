@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=On-Screen Keyboard
+Name[ru]=Экранная клавиатура
+Name[zh_CN]=屏幕键盘
+Exec=/usr/local/bin/k800-keyboard --toggle
+Icon=input-keyboard
+Categories=Utility;Accessibility;
+Terminal=false

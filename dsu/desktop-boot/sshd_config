@@ -1,0 +1,12 @@
+HostKey /run/k800-ssh/host_ed25519
+PidFile /run/k800-ssh/sshd.pid
+AllowUsers tablet
+PermitRootLogin no
+PubkeyAuthentication yes
+AuthenticationMethods publickey
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+UsePAM no
+AuthorizedKeysFile /etc/ssh/k800_authorized_keys
+DisableForwarding yes
+Subsystem sftp internal-sftp

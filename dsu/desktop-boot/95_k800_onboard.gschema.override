@@ -1,0 +1,14 @@
+[org.onboard]
+layout='K800'
+show-status-icon=false
+
+[org.onboard.keyboard]
+input-event-source='GTK'
+key-synth='XTest'
+touch-input='none'
+
+[org.onboard.window.landscape]
+x=5
+y=368
+width=1014
+height=226

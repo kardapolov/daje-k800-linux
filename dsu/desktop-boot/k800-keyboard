@@ -1,0 +1,24 @@
+#!/bin/sh
+set -eu
+runtime=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
+exec 9>"$runtime/k800-keyboard.lock"
+flock -w 4 9 || exit 1
+action=Show
+[ "${1:-}" != --toggle ] || action=ToggleVisible
+if dbus-send --session --print-reply --dest=org.freedesktop.DBus /org/freedesktop/DBus \
+    org.freedesktop.DBus.NameHasOwner string:org.onboard.Onboard | grep -q 'boolean true'; then
+    dbus-send --session --print-reply --dest=org.onboard.Onboard \
+        /org/onboard/Onboard/Keyboard org.onboard.Onboard.Keyboard."$action" >/dev/null
+    exit 0
+fi
+onboard --layout=K800 --size=1014x226 -x 5 -y 368 </dev/null 9>&- >"$runtime/keyboard.log" 2>&1 &
+for _ in $(seq 1 50); do
+    if dbus-send --session --print-reply --dest=org.freedesktop.DBus /org/freedesktop/DBus \
+        org.freedesktop.DBus.NameHasOwner string:org.onboard.Onboard | grep -q 'boolean true'; then
+        dbus-send --session --print-reply --dest=org.onboard.Onboard \
+            /org/onboard/Onboard/Keyboard org.onboard.Onboard.Keyboard.Show >/dev/null
+        exit 0
+    fi
+    sleep .1
+done
+exit 1

@@ -6,6 +6,8 @@
 
 移植工作在一台固件版本为 `K800_V01_25092818` 的 K800 上完成。已验证电池供电冷启动、Android 与 Ubuntu 启动选择、1024×600 触摸屏、Wi-Fi、Oklick 845M 蓝牙低功耗键盘及 A4Tech FB10C 鼠标。首次公开发布提供构建源码。本次全新构建尚待在实机上安装验证。
 
+全新构建的镜像已通过 ext4 和 AVB 校验。在电脑上模拟运行其 ARM64 桌面时，Xfce 面板正常显示，通过桌面菜单项成功打开了 Galculator 和 Aisleriot（Klondike）窗口，Midnight Commander 报告的版本为 4.8.30。
+
 ## 在电脑上构建
 
 使用 x86-64 Ubuntu 22.04 或 WSL2，需要 Linux 文件系统上的临时目录、root 权限、网络和 binfmt 支持。在仓库根目录执行以下命令。再次构建前，请先移走 `out/` 中的旧文件。

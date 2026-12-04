@@ -6,6 +6,8 @@ A native ARM64 Ubuntu desktop for the DAJE K800 (Y57A). Android 11 Dynamic Syste
 
 The port has run on one K800 with build `K800_V01_25092818`. Cold boot from battery, Android/Ubuntu selection, the 1024×600 touchscreen, Wi-Fi, the Oklick 845M BLE keyboard and the A4Tech FB10C mouse were tested on that tablet. This first public version contains the build sources. Installation of this clean build on hardware is still pending.
 
+The clean build passed ext4 and AVB verification. In its emulated ARM64 desktop session on a PC, the Xfce panel appeared, the Galculator and Aisleriot desktop entries opened visible windows, and Midnight Commander reported version 4.8.30.
+
 ## Build on a PC
 
 Use an x86-64 Ubuntu 22.04 host or WSL2 with a Linux filesystem for temporary files, root access, working network and binfmt support. Run from the repository root. Start a new build with an empty `out/` directory.

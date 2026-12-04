@@ -122,24 +122,45 @@ def input_number(address, kind):
 
 
 def monitor(kind):
-    address = Path("/var/lib/k800", kind + "-address").read_text().strip().lower()
-    node = Path("/run/k800-" + kind, "input")
-    node.parent.mkdir(mode=0o700, exist_ok=True)
+    from gi.repository import Gio, GLib
+    directory = Path("/run/k800-" + kind)
+    directory.mkdir(mode=0o700, exist_ok=True)
     env = {"HOME": "/home/tablet", "XAUTHORITY": "/home/tablet/.Xauthority"}
+    bus = Gio.bus_get_sync(Gio.BusType.SYSTEM, None)
+    children = {}
     while True:
-        number = input_number(address, kind)
-        if number is not None:
+        try:
+            objects, = bus.call_sync("org.bluez", "/", "org.freedesktop.DBus.ObjectManager",
+                                     "GetManagedObjects", None, None, Gio.DBusCallFlags.NONE, 3000, None).unpack()
+        except GLib.Error:
+            time.sleep(2)
+            continue
+        active = set()
+        for interfaces in objects.values():
+            device = interfaces.get("org.bluez.Device1", {})
+            if not (device.get("Paired") and device.get("Connected")):
+                continue
+            number = input_number(device["Address"].lower(), kind)
+            if number is None:
+                continue
+            active.add(number)
+            if number in children and children[number].poll() is None:
+                continue
+            node = directory / str(number)
             node.unlink(missing_ok=True)
             os.mknod(node, stat.S_IFCHR | 0o600, number)
             try:
-                fd = os.open(node, os.O_RDONLY)
-                try:
-                    subprocess.run([sys.executable, "-I", __file__, kind, str(fd)], env=env,
-                                   pass_fds=(fd,), user=1000, group=1000, extra_groups=[])
-                finally:
-                    os.close(fd)
+                with node.open("rb", buffering=0) as stream:
+                    fd = stream.fileno()
+                    children[number] = subprocess.Popen([sys.executable, "-I", __file__, kind, str(fd)], env=env,
+                                                        pass_fds=(fd,), user=1000, group=1000, extra_groups=[])
             except OSError:
                 pass
+        for number in children.keys() - active:
+            child = children.pop(number)
+            if child.poll() is None:
+                child.terminate()
+            child.wait()
         time.sleep(1)
 
 

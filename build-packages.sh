@@ -39,6 +39,7 @@ mapfile -t packages <"$here/packages.list"
 apt=(chroot "$root" apt-get -o Acquire::https::CaInfo=/run/build-ca.crt -o Acquire::Retries=2)
 "${apt[@]}" -o APT::Update::Error-Mode=any update
 "${apt[@]}" -y --no-install-recommends install "${packages[@]}"
+chroot "$root" python3 -c 'from gi.repository import Gio; assert Gio.SettingsSchemaSource.get_default().lookup("org.gnome.desktop.screensaver", True), "Onboard needs the GNOME screensaver schema"'
 chroot "$root" locale-gen en_US.UTF-8 ru_RU.UTF-8 zh_CN.UTF-8
 test -z "$(chroot "$root" dpkg --audit)"
 for executable in /usr/bin/galculator /usr/bin/mc /usr/games/sol /usr/sbin/insmod /usr/libexec/bluetooth/bluetoothd; do

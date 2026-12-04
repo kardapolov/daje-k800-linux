@@ -15,6 +15,18 @@ def xfunction(library, name, returns, *args):
     return func
 
 
+def xvfb_frame():
+    with open("/run/user/1000/frames/Xvfb_screen0", "rb") as source:
+        screen = mmap.mmap(source.fileno(), 0, access=mmap.ACCESS_READ)
+    h = struct.unpack_from(">25I", screen)
+    start = h[0] + h[19] * 12
+    size = 4096 * 600
+    if ((h[1:6], h[7], h[11:13], h[14:17]) !=
+            ((7, 2, 24, 1024, 600), 0, (32, 4096), (0xff0000, 0xff00, 0xff)) or start + size > len(screen)):
+        raise ValueError(f"Unrecognized XWD header {h}")
+    return lambda: screen[start:start + size]
+
+
 def main():
     x11 = C.CDLL("libX11.so.6")
     xtst = C.CDLL("libXtst.so.6")
@@ -26,21 +38,20 @@ def main():
     button = xfunction(xtst, "XTestFakeButtonEvent", i, d, C.c_uint, i, delay)
     flush = xfunction(x11, "XFlush", i, d)
 
-    src_fd = os.open("/run/user/1000/frames/Xvfb_screen0", os.O_RDONLY)
-    screen = mmap.mmap(src_fd, 0, access=mmap.ACCESS_READ)
-    h = struct.unpack_from(">25I", screen)
-    width, height, pitch = h[4], h[5], h[12]
-    start = h[0] + h[19] * 12
-    if (h[1:6], h[7], h[11], h[14:17]) != ((7, 2, 24, 1024, 600), 0, 32, (0xff0000, 0xff00, 0xff)):
-        raise ValueError(f"Unrecognized XWD header {h}")
+    width, height, pitch = 1024, 600, 4096
+    rotation = None
+    if os.environ.get("K800_ROTATE") == "1":
+        from orientation import RotatingScreen, logical_point
+        rotation = RotatingScreen(display, x11)
+        read_frame = rotation.frame
+    else:
+        read_frame = xvfb_frame()
     fb_fd = os.open("/run/k800-fb", os.O_RDWR)
     v = struct.unpack_from("=18I", fcntl.ioctl(fb_fd, 0x4600, bytes(160)))
     stride = int(Path("/sys/class/graphics/fb0/stride").read_text())
     if (v[:2], v[4:7], v[8:17], stride) != ((width, height), (0, 0, 32), (16,8,0,8,8,0,0,8,0), pitch):
         raise ValueError(f"Unsupported screen geometry or color order {v}, {stride}")
     size = stride * height
-    if start + size > len(screen):
-        raise ValueError("Incomplete X screen")
     fb = mmap.mmap(fb_fd, size, access=mmap.ACCESS_WRITE)
     touch = os.open("/run/k800-gsl", os.O_RDONLY | os.O_NONBLOCK)
     event = struct.Struct("=qqHHi")
@@ -61,8 +72,10 @@ def main():
     while True:
         now = time.monotonic()
         if now >= next_frame:
-            frame = screen[start:start + size]
-            if frame != last_frame:
+            if rotation:
+                rotation.update(now, down)
+            frame = read_frame()
+            if frame is not None and frame != last_frame:
                 dst = bytearray(frame)
                 dst[3::4] = opaque
                 fb[:] = dst
@@ -82,9 +95,10 @@ def main():
             elif kind == 1 and code == 330:
                 down = bool(value)
             elif kind == 0 and code == 0:
-                if down and pos != previous_pos:
-                    move(display, -1, *pos, 0)
-                    previous_pos = pos.copy()
+                point = logical_point(rotation.turn, *pos) if rotation else tuple(pos)
+                if down and (point != previous_pos or not sent):
+                    move(display, -1, *point, 0)
+                    previous_pos = point
                 if down != sent:
                     button(display, 1, int(down), 0)
                     sent = down

@@ -40,7 +40,11 @@ for file in "$src/"{autostart,battery-panel,bluetooth-start,dsu-status,mount-hom
     install -m755 "$file" "$root/opt/k800/"
 done
 install -m644 "$here/dsu/desktop/display.py" "$src/"{request-power,keyboard-input,region}.py "$here/wifi/"{station,wifi-panel}.py "$root/opt/k800/"
+install -m644 "$here/dsu/desktop/orientation.py" "$root/opt/k800/"
+install -m644 "$here/dsu/desktop/orientation-axes" "$root/opt/k800/"
 install -m755 "$src/wifi-lease.py" "$root/opt/k800/"
+install -m755 "$src/audio-prepare.sh" "$root/opt/k800/"
+install -Dm644 "$src/k800-audio.pa" "$root/etc/pulse/default.pa.d/k800-audio.pa"
 install -m644 "$here/screen/screen_device.py" "$root/opt/k800/"
 if [[ -n "$pub" ]]; then
     awk '{print $1, $2}' "$pub" >"$root/etc/ssh/k800_authorized_keys"
@@ -56,6 +60,8 @@ done
 install -Dm755 "$src/k800-keyboard" "$root/usr/local/bin/k800-keyboard"
 install -d "$root/usr/local/share/applications"
 install -m644 "$src/"{k800-keyboard,k800-wifi,k800-region}.desktop "$root/usr/local/share/applications/"
+install -m644 "$src/first-run.py" "$root/opt/k800/"
+install -m644 "$src/k800-setup.desktop" "$root/usr/local/share/applications/"
 install -Dm644 "$src/k800-netsurf.desktop" "$root/usr/share/xfce4/helpers/k800-netsurf.desktop"
 install -m644 "$src/"*.gschema.override "$root/usr/share/glib-2.0/schemas/"
 glib-compile-schemas "$root/usr/share/glib-2.0/schemas"

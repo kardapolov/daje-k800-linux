@@ -6,7 +6,7 @@
 
 移植工作在一台固件版本为 `K800_V01_25092818` 的 K800 上完成。已验证电池供电冷启动、Android 与 Ubuntu 启动选择、1024×600 触摸屏、Wi-Fi、Oklick 845M 蓝牙低功耗键盘及 A4Tech FB10C 鼠标。首次公开发布提供构建源码。本次全新构建尚待在实机上安装验证。
 
-全新构建的镜像已通过 ext4 和 AVB 校验。在电脑上模拟运行其 ARM64 桌面时，Xfce 面板正常显示，通过桌面菜单项成功打开了 Galculator 和 Aisleriot（Klondike）窗口，Midnight Commander 报告的版本为 4.8.30。
+上一版桌面从源码构建的镜像已通过 ext4 和 AVB 校验。在电脑上模拟运行其 ARM64 桌面时，Xfce 面板正常显示，通过桌面菜单项成功打开了 Galculator 和 Aisleriot（Klondike）窗口，Midnight Commander 报告的版本为 4.8.30。
 
 ## 在电脑上构建
 
@@ -52,9 +52,15 @@ dpkg-query -W galculator mc aisleriot
 
 ## 使用桌面
 
+点按时钟旁的扬声器图标。上方滑块调节扬声器音量，下方滑块调节麦克风输入音量。两个滑块各有一个静音开关。打开 **平板电脑设置 → 声音 → 麦克风音量** 即可查看输入电平。
+
+将平板竖起，向左或向右转动 90 度。桌面根据 `mir3da` 加速度计的读数在 1024×600 和 600×1024 之间切换，触摸坐标和屏幕键盘的位置也会随之调整。平放平板时会保持原有方向。
+
+首次使用持久化主目录启动时，**Tablet Setup** 会以英语打开。可选择显示语言、连接 Wi-Fi、配对蓝牙键盘或鼠标，以及设置时区。每一步均可跳过，完成后可在 **设置 → 平板电脑设置** 中重新打开。向导语言立即切换，桌面语言在下次登录时生效。
+
 在应用程序菜单中打开 **Wi-Fi**，选择网络并输入密码。首次联网后运行 `sudo apt update`。打开**屏幕键盘**即可触摸输入。开机时会显示桌面面板，终端可按需打开。
 
-如需添加 BLE 键盘或鼠标，在平板上运行 `sudo bluetoothctl`。依次输入 `power on`、`agent on`、`default-agent` 和 `scan on`。找到设备名旁边的地址，用该地址替换 ADDRESS，再执行 `pair ADDRESS`、`trust ADDRESS` 和 `connect ADDRESS`。按提示完成配对，然后执行 `scan off` 和 `quit`。X11 输入程序会从 `/var/lib/k800/keyboard-address` 或 `/var/lib/k800/mouse-address` 读取已配对设备的地址。用 `sudo mkdir -p /var/lib/k800` 创建目录，再执行 `printf '%s\n' ADDRESS | sudo tee /var/lib/k800/keyboard-address`，其中 ADDRESS 替换为键盘地址。鼠标请使用文件名 `mouse-address`。下次启动 Ubuntu 时生效。
+在 **平板电脑设置 → 键盘和鼠标** 中配对 BLE 键盘或鼠标。已配对的设备连接后，桌面会自动识别。也可以在终端运行 `sudo bluetoothctl`，依次输入 `power on`、`agent on`、`default-agent` 和 `scan on`。将设备名称旁的地址代入 `pair ADDRESS`、`trust ADDRESS` 和 `connect ADDRESS`。按提示完成配对，然后执行 `scan off` 和 `quit`。
 
 ## 可选的开机菜单
 

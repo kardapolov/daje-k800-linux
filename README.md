@@ -6,7 +6,7 @@ A native ARM64 Ubuntu desktop for the DAJE K800 (Y57A). Android 11 Dynamic Syste
 
 The port has run on one K800 with build `K800_V01_25092818`. Cold boot from battery, Android/Ubuntu selection, the 1024×600 touchscreen, Wi-Fi, the Oklick 845M BLE keyboard and the A4Tech FB10C mouse were tested on that tablet. This first public version contains the build sources. Installation of this clean build on hardware is still pending.
 
-The clean build passed ext4 and AVB verification. In its emulated ARM64 desktop session on a PC, the Xfce panel appeared, the Galculator and Aisleriot desktop entries opened visible windows, and Midnight Commander reported version 4.8.30.
+A clean build of the earlier desktop passed ext4 and AVB verification. In its emulated ARM64 desktop session on a PC, the Xfce panel appeared, the Galculator and Aisleriot desktop entries opened visible windows, and Midnight Commander reported version 4.8.30.
 
 ## Build on a PC
 
@@ -52,9 +52,15 @@ Expect `aarch64`, ext4 mounted read/write and roughly 16 GiB total on the persis
 
 ## Using the desktop
 
+Tap the speaker icon next to the clock. The upper slider controls speaker volume and the lower slider controls microphone input level. Each has a mute switch. Open **Tablet Setup → Sound → Microphone level** to see the input meter.
+
+Hold the tablet upright and turn it a quarter turn. The `mir3da` accelerometer controls desktop orientation. The desktop switches between 1024×600 and 600×1024, and the touch coordinates and on-screen keyboard follow the orientation. Laying the tablet flat keeps the last orientation.
+
+On the first boot with a persistent home directory, **Tablet Setup** opens in English. Choose a language, join Wi-Fi, pair a Bluetooth keyboard or mouse, and set the time zone. You can skip any step and reopen **Settings → Tablet Setup** at any time. The wizard changes language immediately. The desktop uses the new language at the next sign-in.
+
 Open **Wi-Fi** from the applications menu, select a network and enter its password. Run `sudo apt update` after the first connection. Open **On-Screen Keyboard** for touch input. The first boot starts the panel without opening a terminal.
 
-To add a BLE keyboard or mouse, use `sudo bluetoothctl` on the tablet. Enter `power on`, `agent on`, `default-agent`, then `scan on`. Use the address next to your device name with `pair ADDRESS`, `trust ADDRESS` and `connect ADDRESS`, then `scan off` and `quit`. Follow any pairing prompt. The X11 input bridge reads the paired address from `/var/lib/k800/keyboard-address` or `/var/lib/k800/mouse-address`. Create that directory with `sudo mkdir -p /var/lib/k800`, then use `printf '%s\n' ADDRESS | sudo tee /var/lib/k800/keyboard-address` (use `mouse-address` for a mouse). Replace ADDRESS with your peripheral’s address. The bridge starts on the next Ubuntu boot.
+Pair a BLE keyboard or mouse in **Tablet Setup → Keyboard & mouse**. Once a paired device connects, the desktop picks it up automatically. To pair from a terminal, run `sudo bluetoothctl`, then `power on`, `agent on`, `default-agent` and `scan on`. Use the address shown next to the device name for `pair ADDRESS`, `trust ADDRESS` and `connect ADDRESS`. Follow the pairing prompt, then enter `scan off` and `quit`.
 
 ## Optional early boot menu
 

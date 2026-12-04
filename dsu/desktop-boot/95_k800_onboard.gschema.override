@@ -12,3 +12,9 @@ x=5
 y=368
 width=1014
 height=226
+
+[org.onboard.window.portrait]
+x=4
+y=776
+width=592
+height=242

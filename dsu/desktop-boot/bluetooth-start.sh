@@ -10,6 +10,8 @@ node() {
 node ttyAS1 /sys/class/tty/ttyAS1
 node uhid /sys/class/misc/uhid
 node rfkill /sys/class/misc/rfkill
+chgrp bluetooth /dev/rfkill
+chmod 640 /dev/rfkill
 [ -d /sys/module/aic8800_btlpm ] || /usr/sbin/insmod /vendor/lib/modules/aic8800_btlpm.ko
 for name in sunxi-bt bluetooth; do
     for radio in /sys/class/rfkill/rfkill*; do
@@ -26,8 +28,6 @@ for i in $(seq 1 50); do
 done
 test -d /sys/class/bluetooth/hci0
 for kind in keyboard mouse; do
-    if [ -s "/var/lib/k800/$kind-address" ]; then
-        /usr/bin/python3 -I /opt/k800/keyboard-input.py "$kind" >"/run/k800-$kind.log" 2>&1 &
-    fi
+    /usr/bin/python3 -I /opt/k800/keyboard-input.py "$kind" >"/run/k800-$kind.log" 2>&1 &
 done
 pgrep -x bluetoothd >/dev/null || exec /usr/sbin/bluetoothd -n

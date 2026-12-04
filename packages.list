@@ -1,4 +1,6 @@
 xvfb
+tigervnc-standalone-server
+python3-pil
 xterm
 xdotool
 xfonts-base
@@ -17,6 +19,12 @@ ca-certificates
 sudo
 openssh-server
 bluez
+alsa-utils
+pulseaudio
+pulseaudio-utils
+libasound2-plugins
+pavucontrol
+blueman
 rfkill
 evtest
 dbus-x11
@@ -35,7 +43,9 @@ language-pack-ru
 language-pack-gnome-ru
 xfce4-xkb-plugin
 xfce4-genmon-plugin
+xfce4-pulseaudio-plugin
 onboard
+gsettings-desktop-schemas
 language-pack-zh-hans
 language-pack-gnome-zh-hans
 fonts-wqy-microhei
